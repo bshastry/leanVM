@@ -14,6 +14,7 @@ import LeanVM.Protocol.Verifier.Load
 import LeanVM.Guest.ValRef
 import LeanVM.Guest.Data.ValNames.«verify_sig_lean_sphincs»
 import LeanVM.Guest.StmtsAppend
+import Common.SchemeSums
 
 /-!
 # A leanSPHINCS signature's pops are its hints
@@ -90,7 +91,7 @@ theorem unusedEntry_eq (pk : Sphincs.PublicKey) (m : HashSig.Message) (sig : Sph
     exact this
   generalize spOutputs pk m sig = O at hc ⊢
   have hv : Sphincs.digestValue O = (O 0).toNat * 2 ^ (256 * 0) + (O 1).toNat * 2 ^ (256 * 1) := by
-    unfold Sphincs.digestValue
+    rw [Sphincs.digestValue_eq_sum]
     exact Fin.sum_univ_two (f := fun c : Fin 2 => (O c).toNat * 2 ^ (256 * c.val))
   have h0 := hc 0
   have h1 := hc 1

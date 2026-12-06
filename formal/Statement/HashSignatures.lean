@@ -1,8 +1,6 @@
 module
 
 public import Statement.Fast.Keccak
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Hash-based signatures: what leanXMSS and leanSPHINCS share
@@ -22,6 +20,12 @@ What both schemes use:
 @[expose] public section
 
 namespace HashSig
+
+/-- Equality of functions on `Fin n`, decided point by point.
+The schemes' `deriving DecidableEq` uses it as a local instance, in place of Mathlib's. -/
+@[instance_reducible] def decEqFinPi {n : Nat} {β : Fin n → Type} [∀ i, DecidableEq (β i)] :
+    DecidableEq ((i : Fin n) → β i) :=
+  fun f g ↦ decidable_of_iff (∀ i, f i = g i) ⟨funext, fun h _ ↦ h ▸ rfl⟩
 
 /-! ## The sizes and types both schemes share -/
 
@@ -92,7 +96,9 @@ def digestsOfPayload (n : Nat) (bytes : List UInt8) : Fin n → Digest :=
 def digestDigits {n : Nat} (digest : Digest) (i : Fin n) : WinternitzDigit :=
   (digest.extractLsb' (winternitzBits * i.val) winternitzBits).toFin
 
-def digitSum {n : Nat} (word : Fin n → WinternitzDigit) : Nat := ∑ i, (word i).val
+/-- The sum of a word's digits. -/
+def digitSum {n : Nat} (word : Fin n → WinternitzDigit) : Nat :=
+  (List.ofFn fun i ↦ (word i).val).sum
 
 /-- `prefix || address || payload`: the input of both schemes' tweakable hash
 `Truncate_16(H(prefix || address || payload))`. The prefix is a scheme's 16-byte public value

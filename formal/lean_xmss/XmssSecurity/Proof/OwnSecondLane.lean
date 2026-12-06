@@ -9,6 +9,7 @@ public import XmssSecurity.Proof.ConsistentQueryBound
 public import XmssSecurity.Proof.BoundedFirstLaneCoupling
 public import XmssSecurity.Proof.CappedEncodingGameTrace
 public import XmssSecurity.Proof.ChainTableTrajectories
+import Common.SchemeSums
 
 -- XmssSecurity/Proof/Bridge/Model.lean
 section
@@ -341,8 +342,9 @@ theorem card_valid_eq_codeCount :
     (Finset.univ.filter Valid : Finset Encoding).card =
       LeanXmss.Codeword.codeCount LeanXmss.targetSum := by
   have hv : ∀ x : Encoding, Valid x ↔ HashSig.digitSum x = LeanXmss.targetSum := fun _ => by
-    unfold Valid sum HashSig.digitSum
-    exact Iff.rfl
+    unfold Valid sum
+    exact ⟨fun h ↦ (HashSig.digitSum_eq_sum _).trans h,
+      fun h ↦ (HashSig.digitSum_eq_sum _).symm.trans h⟩
   unfold LeanXmss.Codeword.codeCount
   exact Finset.card_bij (fun x _ => x)
     (fun x hx => Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hv x).mp (Finset.mem_filter.mp hx).2⟩)

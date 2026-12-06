@@ -12,7 +12,7 @@ take it, and their own copies of it, in the form `Fin.cases head tail`.
 namespace Common
 
 /-- `sequenceFin`'s result is `Fin.cases` of the first result and the rest's. -/
-public theorem sequenceFin_succ {m : Type → Type} [Monad m] {α : Type} {n : ℕ}
+public theorem sequenceFin_succ {m : Type → Type} [Monad m] {α : Type} {n : Nat}
     (c : Fin (n + 1) → m α) :
     HashSig.OverPermutation.sequenceFin c = do
       let head ← c 0

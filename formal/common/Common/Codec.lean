@@ -1,6 +1,7 @@
 module
 
 public import Statement.HashSignatures
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Byte codecs: the laws of the statement's encoders and decoders
